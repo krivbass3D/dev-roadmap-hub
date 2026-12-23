@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "FILE=$(jq -r '.tool_input.file_path // empty'); if [[ \"$FILE\" == *.php ]]; then docker compose exec -T app ./vendor/bin/pint \"$FILE\" --quiet; fi"
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-php.mjs\""
           }
         ]
       }

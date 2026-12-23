@@ -2,11 +2,11 @@
 
 * **Active Feature:** Каркас приложения (Laravel 12 + Inertia + React)
 * **Slug:** laravel-skeleton
-* **Current Stage:** WALKTHROUGH_PENDING
+* **Current Stage:** READY_TO_BUILD
 * **Active Branch:** feature/laravel-skeleton-phase-1
 * **PRD File:** docs/prd/laravel-skeleton.md
 * **Plan File:** docs/plans/laravel-skeleton.md
-* **Current Phase:** 1 / 3
+* **Current Phase:** 2 / 3
 
 ## Stages Reference
 1. `IDLE` — Ожидание новой задачи (`/factory <описание фичи>`).

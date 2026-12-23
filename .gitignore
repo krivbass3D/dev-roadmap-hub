@@ -1,0 +1,33 @@
+# Секреты и локальное окружение
+.env
+.env.*
+!.env.example
+!.env.testing
+/auth.json
+/storage/*.key
+
+# Зависимости
+/vendor/
+/node_modules/
+
+# Сборка и кэш
+/public/build/
+/public/hot
+/public/storage
+/bootstrap/ssr/
+/storage/pail/
+/.phpunit.cache/
+.phpunit.result.cache
+/coverage/
+
+# Логи
+*.log
+
+# Локальные настройки Claude Code
+/.claude/settings.local.json
+
+# IDE и ОС
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db

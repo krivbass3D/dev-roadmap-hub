@@ -1,57 +1,64 @@
 ---
 name: factory
-description: Единый оркестратор фабрики кода. Ведёт фичу от идеи до Pull Request с остановками на апрув. Использование - /factory <идея|next|approve>.
-argument-hint: <идея|next|approve>
-disable-model-invocation: true
+description: Главный оркестратор фабрики кода. Управляет жизненным циклом фичи от PRD до Pull Request с обязательными остановками для контроля человеком.
 ---
 
-Аргумент: $ARGUMENTS
+Ты — Оркестратор AI Code Factory для проекта DevRoadmap Hub.
+Входная команда пользователя: `$ARGUMENTS`
 
-Сначала прочитай `docs/factory-state.md` и `CLAUDE.md`. Состояние фабрики хранится только в `docs/factory-state.md`: обновляй его после каждого перехода.
+Сначала **обязательно прочитай** `docs/factory-state.md`, `CLAUDE.md` и `docs/01-PRD-PRODUCT-SPEC.md`.
+Все PHP/Artisan команды выполняй строго через `docker compose exec -T app ...`.
 
-## Маршрутизация
-- **`approve`** — пользователь утверждает текущий артефакт. Работает только в статусах `PRD_REVIEW`, `PLAN_REVIEW` и `WALKTHROUGH`. В остальных сообщи статус и остановись.
-- **`next`** — продолжить с текущего статуса. В статусах `*_REVIEW` и `WALKTHROUGH` не считается апрувом: напомни, что ждёт проверки, и остановись.
-- **Любой другой текст** — новая идея. Если статус не `IDLE`, не затирай активную фичу: сообщи о ней и спроси, что делать.
-- **Пусто** — покажи текущий статус и следующий шаг.
+Определи действие по аргументу `$ARGUMENTS` и текущему `Current Stage` в `docs/factory-state.md`:
 
-## Стадии
+---
 
-### 1. PRD: `IDLE` → `PRD_REVIEW`
-1. Изучи `docs/01-PRD-PRODUCT-SPEC.md` и `docs/02-ARCHITECTURE-AND-DB.md`. Если идея в Out of Scope, скажи об этом и остановись.
-2. Если неясны edge cases, форматы данных или права (Admin / Guest), задай 3–5 вопросов и остановись.
-3. Создай `docs/prd/<feature-slug>.md`: Цель, Пользовательские сценарии, In Scope, Out of Scope, проверяемые Acceptance Criteria. Без деталей реализации.
-4. Статус `PRD_REVIEW`. **СТОП:** жди `/factory approve` или правок.
+### Сценарий А: Пользователь передал описание новой фичи (не `next` и не `approve`)
+1. Проверь, что `Current Stage` равен `IDLE` (если нет — предупреди, что есть незавершенная фича).
+2. Если в описании есть неясности по краевым случаям, форматам или правам доступа (Admin vs Guest) — задай 3–5 конкретных вопросов и **остановись** до получения ответов.
+3. Создай `docs/prd/<slug>.md` (Цель, Пользовательские сценарии, In Scope, Out of Scope, Проверяемые критерии приемки — без деталей кода).
+4. Обнови `docs/factory-state.md`: установи `Current Stage: PRD_DRAFT`, запиши путь к PRD.
+5. **ОСТАНОВИСЬ** и напиши: *«PRD готов (`docs/prd/<slug>.md`). Проверьте его, внесите правки при необходимости и напишите `/factory approve`, чтобы перейти к планированию фаз».*
 
-### 2. План: `PRD_REVIEW` + `approve` → `PLAN_REVIEW`
-1. Создай `docs/plans/<feature-slug>.md`.
-2. Фаза 1 — Tracer Bullet: минимальный сквозной путь от БД до вывода данных.
-3. Backend и Frontend — в разных фазах, максимум 5 атомарных задач в фазе, первая задача каждой фазы — тесты на Pest.
-4. Статус `PLAN_REVIEW`. **СТОП:** жди `/factory approve` или правок.
+---
 
-### 3. Бэклог: `PLAN_REVIEW` + `approve` → `BUILD`
-1. Проверь `gh repo view`. Если `gh` недоступен, сообщи об этом и веди задачи чекбоксами в файле плана.
-2. Создай Milestone на каждую фазу и Issue на каждую задачу (label: `backend`, `frontend` или `testing`).
-3. Статус `BUILD`, текущая фаза — 1. Напомни про `/clear` и остановись.
+### Сценарий Б: Пользователь ввел `/factory approve`
+Посмотри на `Current Stage` в `docs/factory-state.md`:
 
-### 4. Реализация: `BUILD` + `next` → `REVIEW`
-1. Работай только над текущей фазой, в ветке `feature/<feature-slug>-phase-<N>`.
-2. Каждая задача: падающий тест (Red), минимальный код (Green), рефакторинг (Refactor).
-3. Когда все задачи фазы готовы, а Pint, PHPStan и Pest зелёные, поставь статус `REVIEW` и переходи к стадии 5.
+* **Если `Current Stage == PRD_DRAFT` (Переход к планированию и GitHub Issues):**
+  1. Изучи утвержденный PRD и `docs/02-ARCHITECTURE-AND-DB.md`.
+  2. Создай план `docs/plans/<slug>.md`:
+     - **Фаза 1 = Tracer Bullet** (минимальный сквозной путь от БД до вывода данных).
+     - Разделяй Backend и Frontend в разные фазы. Максимум 5 задач в фазе.
+     - Первая задача каждой фазы — написание падающих тестов на **Pest** (TDD).
+  3. Обнови `docs/factory-state.md`: установи `Current Stage: PLAN_DRAFT`, запиши путь к плану.
+  4. **ОСТАНОВИСЬ** и напиши: *«План фаз готов (`docs/plans/<slug>.md`). Проверьте декомпозицию и напишите `/factory approve`, чтобы создать задачи на GitHub».*
 
-### 5. Ревью: `REVIEW` → `WALKTHROUGH`
-1. Запусти субагента `code-reviewer`.
-2. При `CHANGES REQUESTED` исправь замечания и повтори ревью. После 3 неудачных кругов остановись и покажи замечания пользователю.
-3. При `APPROVED` поставь статус `WALKTHROUGH`, объясни изменения и trade-offs, задай 1–2 проверочных вопроса.
-4. **СТОП:** спроси «Готовы ли мы создать Pull Request и обновить документацию?» и жди `/factory approve`.
+* **Если `Current Stage == PLAN_DRAFT` (Создание бэклога в GitHub):**
+  1. Через `gh` CLI создай для каждой фазы Milestone (`gh api repos/:owner/:repo/milestones -f title="..."`) и для каждой задачи Issue с лейблом (`backend`, `frontend` или `testing`).
+  2. Обнови `docs/factory-state.md`: установи `Current Stage: READY_TO_BUILD`, `Current Phase: 1 / <всего фаз>`.
+  3. **ОСТАНОВИСЬ** и напиши: *«Milestones и Issues созданы на GitHub. Для экономии контекста Claude Pro введите `/clear`, а затем запустите `/factory next` для старта разработки Фазы 1».*
 
-### 6. Завершение фазы: `WALKTHROUGH` + `approve`
-1. Выполни шаги из `.claude/skills/learn-increment/SKILL.md`.
-2. Подготовь описание Pull Request. Коммит, push и создание PR выполняй, только если это разрешают инструкции пользователя; иначе выведи готовые команды.
-3. Если фазы остались, увеличь номер фазы и поставь `BUILD`. Если нет — `IDLE` с записью в истории.
-4. Напомни про `/clear`.
+* **Если `Current Stage == WALKTHROUGH_PENDING` (Финализация фазы и Pull Request):**
+  1. Убедись, что пользователь ответил на твои контрольные вопросы по коду и подтвердил, что всё понял.
+  2. Запушь ветку (`git push -u origin <branch>`) и создай Pull Request через `gh pr create` со ссылкой на закрытые Issues.
+  3. Если в плане остались еще фазы — переключи `Current Stage: READY_TO_BUILD`, увеличь `Current Phase` на 1 и напомни сделать `/clear` + `/factory next`.
+  4. Если все фазы фичи завершены — запусти логику `/learn-increment` (обнови `CLAUDE.md` или создай ADR при необходимости) и сбрось `docs/factory-state.md` в `IDLE`.
 
-## Запреты
-- Не пропускай остановки и не выводи апрув из косвенных фраз.
-- Не пиши код до утверждения PRD и плана.
-- Не читай и не изменяй `.env` и `.env.production`.
+---
+
+### Сценарий В: Пользователь ввел `/factory next`
+1. Проверь, что `Current Stage == READY_TO_BUILD`.
+2. Создай (или переключись на) ветку `feature/<slug>-phase-<N>`.
+3. Получи через `gh issue list --milestone "<Название текущей фазы>"` список задач фазы.
+4. Реализуй задачи строго по **TDD (Red-Green-Refactor)**:
+   - Сначала напиши тесты на Pest и убедись, что они падают.
+   - Напиши чистый код (`declare(strict_types=1)`, `app/Actions`).
+   - Закрывай каждый Issue через `gh issue close <id>` по мере выполнения.
+5. Вызови субагента `@code-reviewer` для проверки `git diff` (архитектура + безопасность). Исправь все замечания, если статус `CHANGES REQUESTED`.
+6. Сделай коммит (автоматически сработают `pre-commit` и `Stop`-хуки с `Pint`, `PHPStan Level 8` и `Pest`).
+7. Обнови `docs/factory-state.md`: установи `Current Stage: WALKTHROUGH_PENDING`.
+8. **ОСТАНОВИСЬ и проведи обязательный Walkthrough для пользователя:**
+   - Структурно объясни, какие файлы созданы/изменены и *почему* выбраны эти решения (укажи ключевые trade-offs для собеседования).
+   - Задай пользователю 1–2 проверочных вопроса по реализации.
+   - Попроси проверить код и написать `/factory approve`, когда он будет готов к созданию Pull Request.

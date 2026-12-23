@@ -1,0 +1,68 @@
+# Локальная среда разработки. Требуется Docker Compose 2.23.1+ (inline configs).
+name: dev-roadmap-hub
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM php:8.4-cli-alpine
+        RUN apk add --no-cache git unzip nodejs npm icu-libs libzip libpq \
+            && apk add --no-cache --virtual .build-deps $$PHPIZE_DEPS icu-dev libzip-dev postgresql-dev \
+            && docker-php-ext-install -j2 pdo_pgsql intl zip pcntl \
+            && pecl install redis \
+            && docker-php-ext-enable redis \
+            && apk del .build-deps
+        COPY --from=composer:2.8 /usr/bin/composer /usr/local/bin/composer
+        WORKDIR /var/www/html
+    # До установки Laravel контейнер просто ждёт команд через docker compose exec
+    command: sh -c "if [ -f artisan ]; then exec php artisan serve --host=0.0.0.0 --port=8000; else exec tail -f /dev/null; fi"
+    init: true
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      pgsql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  pgsql:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: dev_roadmap
+    configs:
+      - source: create_test_db
+        target: /docker-entrypoint-initdb.d/10-create-test-db.sql
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgsql-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d dev_roadmap"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+configs:
+  # Выполняется только при первом создании тома pgsql-data
+  create_test_db:
+    content: |
+      CREATE DATABASE dev_roadmap_test;
+
+volumes:
+  pgsql-data:
+  redis-data:

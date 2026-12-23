@@ -1,12 +1,12 @@
 # Factory State
 
-* **Active Feature:** none
-* **Slug:** none
-* **Current Stage:** IDLE
-* **Active Branch:** main
-* **PRD File:** none
-* **Plan File:** none
-* **Current Phase:** 0 / 0
+* **Active Feature:** Каркас приложения (Laravel 12 + Inertia + React)
+* **Slug:** laravel-skeleton
+* **Current Stage:** READY_TO_BUILD
+* **Active Branch:** feature/laravel-skeleton-phase-1
+* **PRD File:** docs/prd/laravel-skeleton.md
+* **Plan File:** docs/plans/laravel-skeleton.md
+* **Current Phase:** 2 / 3
 
 ## Stages Reference
 1. `IDLE` — Ожидание новой задачи (`/factory <описание фичи>`).

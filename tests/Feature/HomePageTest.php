@@ -20,7 +20,7 @@ it('opens for a guest and reports that the database is available', function (): 
 
 it('stays open and hides technical details when the database is down', function (): void {
     Exceptions::fake();
-    config(['database.connections.pgsql.port' => 1]);
+    config(['database.connections.pgsql.port' => 1, 'session.driver' => 'file']);
     DB::purge('pgsql');
 
     get('/')

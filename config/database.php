@@ -99,6 +99,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Секунды: недоступная база не должна надолго задерживать ответ
+            'options' => [PDO::ATTR_TIMEOUT => 3],
         ],
 
         'sqlsrv' => [

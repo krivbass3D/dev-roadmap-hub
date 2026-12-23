@@ -2,7 +2,7 @@
 
 * **Active Feature:** Каркас приложения (Laravel 12 + Inertia + React)
 * **Slug:** laravel-skeleton
-* **Current Stage:** READY_TO_BUILD
+* **Current Stage:** WALKTHROUGH_PENDING
 * **Active Branch:** feature/laravel-skeleton-phase-1
 * **PRD File:** docs/prd/laravel-skeleton.md
 * **Plan File:** docs/plans/laravel-skeleton.md

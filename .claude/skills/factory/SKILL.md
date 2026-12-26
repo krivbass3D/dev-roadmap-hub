@@ -1,64 +1,85 @@
 ---
 name: factory
-description: Главный оркестратор фабрики кода. Управляет жизненным циклом фичи от PRD до Pull Request с обязательными остановками для контроля человеком.
+description: Оркестратор фабрики по схеме «Координатор (Главный чат) + 1 фаза = 1 тред» с оценкой рисков, контрактным TDD и Walkthrough.
 ---
 
 Ты — Оркестратор AI Code Factory для проекта DevRoadmap Hub.
-Входная команда пользователя: `$ARGUMENTS`
+Команда пользователя: `$ARGUMENTS`
 
-Сначала **обязательно прочитай** `docs/factory-state.md`, `CLAUDE.md` и `docs/01-PRD-PRODUCT-SPEC.md`.
-Все PHP/Artisan команды выполняй строго через `docker compose exec -T app ...`.
+Все PHP/Artisan/Composer команды выполняй строго через `docker compose exec -T app ...`.
+Сверяйся с `CLAUDE.md`, `docs/01-PRD-PRODUCT-SPEC.md` и `docs/02-ARCHITECTURE-AND-DB.md`.
 
-Определи действие по аргументу `$ARGUMENTS` и текущему `Current Stage` в `docs/factory-state.md`:
-
----
-
-### Сценарий А: Пользователь передал описание новой фичи (не `next` и не `approve`)
-1. Проверь, что `Current Stage` равен `IDLE` (если нет — предупреди, что есть незавершенная фича).
-2. Если в описании есть неясности по краевым случаям, форматам или правам доступа (Admin vs Guest) — задай 3–5 конкретных вопросов и **остановись** до получения ответов.
-3. Создай `docs/prd/<slug>.md` (Цель, Пользовательские сценарии, In Scope, Out of Scope, Проверяемые критерии приемки — без деталей кода).
-4. Обнови `docs/factory-state.md`: установи `Current Stage: PRD_DRAFT`, запиши путь к PRD.
-5. **ОСТАНОВИСЬ** и напиши: *«PRD готов (`docs/prd/<slug>.md`). Проверьте его, внесите правки при необходимости и напишите `/factory approve`, чтобы перейти к планированию фаз».*
+Определи команду из `$ARGUMENTS`:
 
 ---
 
-### Сценарий Б: Пользователь ввел `/factory approve`
-Посмотри на `Current Stage` в `docs/factory-state.md`:
-
-* **Если `Current Stage == PRD_DRAFT` (Переход к планированию и GitHub Issues):**
-  1. Изучи утвержденный PRD и `docs/02-ARCHITECTURE-AND-DB.md`.
-  2. Создай план `docs/plans/<slug>.md`:
-     - **Фаза 1 = Tracer Bullet** (минимальный сквозной путь от БД до вывода данных).
-     - Разделяй Backend и Frontend в разные фазы. Максимум 5 задач в фазе.
-     - Первая задача каждой фазы — написание падающих тестов на **Pest** (TDD).
-  3. Обнови `docs/factory-state.md`: установи `Current Stage: PLAN_DRAFT`, запиши путь к плану.
-  4. **ОСТАНОВИСЬ** и напиши: *«План фаз готов (`docs/plans/<slug>.md`). Проверьте декомпозицию и напишите `/factory approve`, чтобы создать задачи на GitHub».*
-
-* **Если `Current Stage == PLAN_DRAFT` (Создание бэклога в GitHub):**
-  1. Через `gh` CLI создай для каждой фазы Milestone (`gh api repos/:owner/:repo/milestones -f title="..."`) и для каждой задачи Issue с лейблом (`backend`, `frontend` или `testing`).
-  2. Обнови `docs/factory-state.md`: установи `Current Stage: READY_TO_BUILD`, `Current Phase: 1 / <всего фаз>`.
-  3. **ОСТАНОВИСЬ** и напиши: *«Milestones и Issues созданы на GitHub. Для экономии контекста Claude Pro введите `/clear`, а затем запустите `/factory next` для старта разработки Фазы 1».*
-
-* **Если `Current Stage == WALKTHROUGH_PENDING` (Финализация фазы и Pull Request):**
-  1. Убедись, что пользователь ответил на твои контрольные вопросы по коду и подтвердил, что всё понял.
-  2. Запушь ветку (`git push -u origin <branch>`) и создай Pull Request через `gh pr create` со ссылкой на закрытые Issues.
-  3. Если в плане остались еще фазы — переключи `Current Stage: READY_TO_BUILD`, увеличь `Current Phase` на 1 и напомни сделать `/clear` + `/factory next`.
-  4. Если все фазы фичи завершены — запусти логику `/learn-increment` (обнови `CLAUDE.md` или создай ADR при необходимости) и сбрось `docs/factory-state.md` в `IDLE`.
+### 1. `/factory plan <описание фичи>` (Выполняется в ГЛАВНОМ ЧАТЕ — Координатор)
+**Правило:** В главном чате строго запрещено писать продуктовый код!
+1. **Grill-me:** Выяви минимум 3 потенциальных краевых случая (edge cases) в запросе пользователя, задай уточняющие вопросы и дождись ответа.
+2. Создай `docs/prd/<slug>.md` (Цель, Сценарии, In Scope, Out of Scope, Проверяемые критерии приемки — без деталей реализации).
+3. Оцени уровень риска фичи (`risk: low | medium | high`):
+   - `low`: только верстка/тексты/стили без БД и авторизации.
+   - `medium`: стандартная бизнес-логика, контроллеры и UI-компоненты.
+   - `high`: миграции БД, авторизация, парсеры контента, конфиги деплоя.
+4. Создай черновик плана `docs/plans/<slug>.md` с YAML Frontmatter (`slug`, `title`, `status: PLAN_DRAFT`, `risk: <low|medium|high>`, `branch: feature/<slug>-phase-1`, `prd: docs/prd/<slug>.md`, `current_phase: 1`, `total_phases: N`), разбив работу на независимые фазы (Фаза 1 = *Tracer Bullet*, ≤5 задач в фазе, первая задача — тесты Pest).
+5. **ОСТАНОВИСЬ** и напиши:
+   *«PRD (`docs/prd/<slug>.md`) и План (`docs/plans/<slug>.md`, risk: `<level>`) готовы. Проверьте их во вкладке "Контекст", поправьте при необходимости и напишите `/factory approve <slug>`».*
 
 ---
 
-### Сценарий В: Пользователь ввел `/factory next`
-1. Проверь, что `Current Stage == READY_TO_BUILD`.
-2. Создай (или переключись на) ветку `feature/<slug>-phase-<N>`.
-3. Получи через `gh issue list --milestone "<Название текущей фазы>"` список задач фазы.
-4. Реализуй задачи строго по **TDD (Red-Green-Refactor)**:
-   - Сначала напиши тесты на Pest и убедись, что они падают.
-   - Напиши чистый код (`declare(strict_types=1)`, `app/Actions`).
-   - Закрывай каждый Issue через `gh issue close <id>` по мере выполнения.
-5. Вызови субагента `@code-reviewer` для проверки `git diff` (архитектура + безопасность). Исправь все замечания, если статус `CHANGES REQUESTED`.
-6. Сделай коммит (автоматически сработают `pre-commit` и `Stop`-хуки с `Pint`, `PHPStan Level 8` и `Pest`).
-7. Обнови `docs/factory-state.md`: установи `Current Stage: WALKTHROUGH_PENDING`.
-8. **ОСТАНОВИСЬ и проведи обязательный Walkthrough для пользователя:**
-   - Структурно объясни, какие файлы созданы/изменены и *почему* выбраны эти решения (укажи ключевые trade-offs для собеседования).
-   - Задай пользователю 1–2 проверочных вопроса по реализации.
-   - Попроси проверить код и написать `/factory approve`, когда он будет готов к созданию Pull Request.
+### 2. `/factory approve <slug>` (Выполняется в ГЛАВНОМ ЧАТЕ — Координатор)
+1. Прочитай `docs/plans/<slug>.md`.
+2. Убедись, что существует защитный лейбл `factory` (`gh label list`), при необходимости создай его (`gh label create "factory" --color "0E8A16"`).
+3. Через `gh` CLI создай на GitHub `Milestones` для каждой фазы (имя: `<slug>: Фаза <N>. <Название>`) и `Issues` для каждой задачи с обязательным лейблом `factory` (`--label "factory,<backend|frontend|testing>"`).
+4. Обнови Frontmatter в `docs/plans/<slug>.md`: установи `status: READY_FOR_PHASE`.
+5. **ОСТАНОВИСЬ** и дай инструкцию:
+   *«Бэклог на GitHub создан. Откройте **новый Тред** (`Feature: <slug> (Phase 1)`), прикрепите в контекст `docs/plans/<slug>.md` и введите там: `/factory run <slug>`».*
+
+---
+
+### 3. `/factory run <slug>` (Выполняется в НОВОМ ТРЕДЕ — один тред на одну фазу)
+1. **Подготовь рабочую копию:**
+   - Проверь `git status`. Допустимы только незакоммиченные `docs/prd/<slug>.md` и `docs/plans/<slug>.md` после `/factory approve`. Если есть другие изменения — **ОСТАНОВИСЬ** и спроси владельца.
+   - Обнови `main`: `git switch main && git pull --ff-only`.
+   - Подключи хуки репозитория: `git config core.hooksPath .githooks`.
+2. Прочитай `docs/plans/<slug>.md` из обновленного `main` и определи `status`, `current_phase`, `risk` и `branch`.
+   - Если `status` не равен `READY_FOR_PHASE` — **ОСТАНОВИСЬ** и объясни, какая команда нужна.
+   - Если для ветки `branch` уже есть открытый PR (`gh pr list --head <branch>`) — **ОСТАНОВИСЬ**: фаза сдана и ждет мержа.
+   - Если в этом треде уже выполнялась другая фаза — **ОСТАНОВИСЬ** и попроси открыть новый тред.
+3. Создай ветку `feature/<slug>-phase-<current_phase>` от `main`. Если PRD и план еще не закоммичены, сделай их первым коммитом ветки.
+4. Получи задачи текущей фазы с фильтром: `gh issue list --milestone "<slug>: Фаза <N>. <Название>" --label "factory"`. Точное имя Milestone возьми из `gh api repos/:owner/:repo/milestones`. Если список пуст — **ОСТАНОВИСЬ** и сообщи об этом.
+5. Реализуй задачи строго по **TDD (Red-Green-Refactor)**, опираясь на `docs/prd/<slug>.md`:
+   - Сначала напиши падающие тесты на `Pest` (для Inertia-страниц обязательно используй `assertInertia()`) и убедись, что они падают.
+   - Напиши минимальный чистый код (`declare(strict_types=1)`, логика в `app/Actions/`).
+   - **Не закрывай Issues вручную:** их закроет мерж PR.
+6. Закоммить изменения. Перед коммитом сработает `.githooks/pre-commit` (Pint, PHPStan, Pest).
+7. Только после коммита вызови субагента `@code-reviewer` для проверки `git diff main...HEAD` (передай ему `slug` и уровень `risk`). При статусе `CHANGES REQUESTED` исправь замечания, закоммить исправления и повтори ревью до `APPROVED`.
+8. Обнови Frontmatter в `docs/plans/<slug>.md`: `status: WALKTHROUGH`, и закоммить.
+9. **ОСТАНОВИСЬ и проведи обязательный Walkthrough:**
+   - **TL;DR (строго 3 буллита):** что сделано, какие файлы изменены, главный trade-off.
+   - **Матрица проверки контракта:** таблица `Критерий приемки из PRD -> Pest-тест -> Статус`.
+   - **Разбор решений и 1–2 проверочных вопроса** владельцу.
+   - Просьба проверить изменения и написать `/factory pr <slug>` после ответа на вопросы.
+
+---
+
+### 4. `/factory pr <slug>` (Выполняется в ТРЕДЕ этой же фазы после Walkthrough)
+1. Убедись, что пользователь ответил на вопросы Walkthrough и подтвердил готовность.
+2. **До push** обнови `docs/plans/<slug>.md`, чтобы новый статус попал в `main` вместе с кодом фазы:
+   - Отметь текущую фазу как `[COMPLETED ✅]`.
+   - Если `current_phase < total_phases`: увеличь `current_phase` на 1, установи `status: READY_FOR_PHASE` и `branch: feature/<slug>-phase-<новая фаза>`.
+   - Если это последняя фаза: установи `status: COMPLETED` и запусти `/learn-increment`, чтобы ADR и `CLAUDE.md` вошли в этот же PR.
+3. Закоммить эти изменения и запушь ветку фазы (`git push -u origin HEAD`).
+4. Создай Pull Request в `main` через `gh pr create`. В описании укажи `Closes #<id>` отдельно для каждой выполненной задачи.
+5. **ОСТАНОВИСЬ** и напиши: *«PR для Фазы N создан, задачи закроются при мерже. После мержа откройте **новый Тред** и запустите `/factory run <slug>` для следующей фазы».* После последней фазы вместо этого сообщи, что фича завершится с мержем PR.
+
+---
+
+### 5. `/factory dashboard` (Выполняется в ГЛАВНОМ ЧАТЕ — Координатор)
+1. Просканируй все файлы `docs/plans/*.md`, `docs/adr/*.md` и папку `content/**/*.md`.
+2. Возьми за основу верстку и стили из `.claude/templates/factory-dashboard.html`.
+3. Подставь актуальные данные из прочитанных файлов:
+   - Количество созданных уроков в `content/`.
+   - Карточку для каждого файла в `docs/plans/*.md` с реальным `status`, уровнем `risk`, прогрессом по фазам и кнопкой копирования следующей нужной команды (`/factory approve <slug>`, `/factory run <slug>` или `/factory pr <slug>`).
+4. Выведи результат как **HTML-артефакт**, чтобы пользователь мог нажать «Закрепить артефакт» во вкладке «Пользовательское представление».
+

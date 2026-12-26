@@ -1,3 +1,14 @@
+---
+slug: laravel-skeleton
+title: "Базовый каркас Laravel 12 + Inertia React + PostgreSQL"
+status: READY_FOR_PHASE
+risk: medium
+branch: feature/laravel-skeleton-phase-2
+prd: docs/prd/laravel-skeleton.md
+current_phase: 2
+total_phases: 3
+---
+
 # План фаз: Каркас приложения (laravel-skeleton)
 
 * **Статус:** Одобрен 2026-12-23, версия Laravel 12 подтверждена владельцем
@@ -19,7 +30,7 @@
 
 Точные версии фиксируют `composer.lock` и `package-lock.json`.
 
-## Фаза 1. Tracer Bullet: от БД до ответа сервера (Backend)
+## Фаза 1. Tracer Bullet: от БД до ответа сервера (Backend) [COMPLETED ✅]
 **Ветка:** `feature/laravel-skeleton-phase-1`
 **Результат:** `GET /` получает состояние БД и отдаёт его как данные Inertia-страницы.
 

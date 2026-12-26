@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -f ./vendor/bin/phpstan ] && [ -f ./vendor/bin/pest ]; then docker compose exec -T app ./vendor/bin/phpstan analyse --no-progress || exit 2; docker compose exec -T app ./vendor/bin/pest --bail || exit 2; fi"
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/quality-gate.mjs\""
           }
         ]
       }

@@ -2,14 +2,14 @@
 
 ## 1. Обзор и цели проекта
 * **Название:** DevRoadmap Hub (T-Shaped Learning & Interview Prep Platform).
-* **Владелец и целевая аудитория:** Персональная платформа для планомерного роста до уровня Regular/Mid-Level Backend + AI Engineer и публичная витрина компетенций для IT-рынка Германии (DACH).
+* **Owner and audience:** A personal platform for studying Backend and AI Engineering.
 * **Бюджет времени на MVP:** 20 часов разработки.
 * **Модель доступа:** Single-Admin + Public Read-Only Showcase (один владелец, аутентификация через предустановленного пользователя; гости видят роадмап, уроки, прогресс и могут проходить квизы без сохранения в БД).
 
 ## 2. Функциональные требования (Scope MVP — Release 1.0)
 
 ### 2.1. Интерактивный T-Shaped Роадмап (Главная страница)
-* **Структура:** Двухзонная адаптивная матрица (CSS Grid / Flexbox), вдохновленная Devs Hive:
+* **Структура:** Двухзонная адаптивная матрица (CSS Grid / Flexbox):
   * **Вертикаль (Глубина — Core Backend):** 4 последовательных этажа снизу вверх (1. Фундамент -> 2. Инженерная база -> 3. Сервисы -> 4. System Design).
   * **Горизонталь (Широта — T-Shaped модули):** Колонки справа/снизу (Applied AI & RAG, E-Commerce & CMS, DevOps & Cloud, Modern Frontend).
 * **Статусы узлов:** `Not Started` (серый), `In Progress` (синий), `Mastered` (зеленый), `Needs Review` (оранжевый индикатор, если подошел срок повторения).

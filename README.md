@@ -2,7 +2,16 @@
 
 A learning and interview preparation platform for developers, built with Laravel, React and PostgreSQL.
 
-**Status: early development.** The repository currently contains the application skeleton: one public page that shows whether the database is available, and the automated checks that every change must pass. The roadmap, lessons and quizzes are planned and not implemented yet.
+**Status: early development, not deployed yet.** The repository currently contains the application skeleton: one public page that shows whether the database is available, and the automated checks that every change must pass. The roadmap, lessons and quizzes are planned and not implemented yet.
+
+## Screenshots
+
+The home page at the current stage, on a desktop and on a phone:
+
+<p>
+  <img src="docs/images/home-desktop.png" width="600" alt="Home page on a desktop: the project name, a one-line description and the status Database is available">
+  <img src="docs/images/home-mobile.png" width="170" alt="Home page on a phone: the same project name, description and database status in one column">
+</p>
 
 ## Tech stack
 

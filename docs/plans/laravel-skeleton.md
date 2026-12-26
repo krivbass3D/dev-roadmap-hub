@@ -1,11 +1,11 @@
 ---
 slug: laravel-skeleton
 title: "Базовый каркас Laravel 12 + Inertia React + PostgreSQL"
-status: WALKTHROUGH
+status: READY_FOR_PHASE
 risk: medium
-branch: feature/laravel-skeleton-phase-2
+branch: feature/laravel-skeleton-phase-3
 prd: docs/prd/laravel-skeleton.md
-current_phase: 2
+current_phase: 3
 total_phases: 3
 ---
 
@@ -42,7 +42,7 @@ total_phases: 3
 
 **Готово, когда:** Pest, PHPStan и Pint проходят, `ArchTest.php` не ослаблен.
 
-## Фаза 2. Главная страница на React (Frontend)
+## Фаза 2. Главная страница на React (Frontend) [COMPLETED ✅]
 **Ветка:** `feature/laravel-skeleton-phase-2`
 **Результат:** гость видит в браузере название платформы и состояние БД.
 

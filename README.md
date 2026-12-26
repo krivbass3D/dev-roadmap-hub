@@ -45,7 +45,7 @@ Run the commands from any POSIX shell; on Windows, use Git Bash.
    docker compose up -d --build
    ```
 
-4. Install the PHP packages and create the application key:
+4. Install the PHP packages and create the application key. On Windows this can take several minutes:
 
    ```sh
    docker compose exec -T app composer install
@@ -133,7 +133,11 @@ COMPOSE_PROJECT_NAME=dev-roadmap-hub-copy
 
 ### Vite manifest not found
 
-The frontend is not built. Run `docker compose exec -T app npm run build`. If the page looks unstyled after you stopped the dev server, delete the `public/hot` file.
+The frontend is not built. Run `docker compose exec -T app npm run build`.
+
+### The page is blank after the dev server was stopped
+
+The page still looks for the dev server. Delete the `public/hot` file and build the frontend with `docker compose exec -T app npm run build`.
 
 ### Page does not open right after the first start
 

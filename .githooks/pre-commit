@@ -8,5 +8,6 @@ fi
 echo "Running Factory Pre-commit Gates..."
 docker compose exec -T app ./vendor/bin/pint --test || exit 1
 docker compose exec -T app ./vendor/bin/phpstan analyse --no-progress || exit 1
+docker compose exec -T app npm run typecheck || exit 1
 docker compose exec -T app ./vendor/bin/pest --bail || exit 1
 echo "All Quality Gates Passed!"

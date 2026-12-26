@@ -15,7 +15,7 @@ export default defineConfig({
     server: {
         // Listen on all container interfaces; the browser connects through the published port.
         host: '0.0.0.0',
-        port: 5173,
+        port: Number(process.env.VITE_PORT ?? 5173),
         strictPort: true,
         hmr: { host: 'localhost' },
         watch: {

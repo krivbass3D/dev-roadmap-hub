@@ -1,7 +1,7 @@
 ---
 slug: laravel-skeleton
 title: "Базовый каркас Laravel 12 + Inertia React + PostgreSQL"
-status: READY_FOR_PHASE
+status: COMPLETED
 risk: medium
 branch: feature/laravel-skeleton-phase-3
 prd: docs/prd/laravel-skeleton.md
@@ -54,7 +54,7 @@ total_phases: 3
 
 **Готово, когда:** проверка типов и production-сборка проходят, страница проверена в браузере в обоих состояниях БД.
 
-## Фаза 3. Проверки фабрики и запуск с нуля (Backend)
+## Фаза 3. Проверки фабрики и запуск с нуля (Backend) [COMPLETED ✅]
 **Ветка:** `feature/laravel-skeleton-phase-3`
 **Результат:** проверки работают на любой копии репозитория.
 

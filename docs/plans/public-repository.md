@@ -1,7 +1,7 @@
 ---
 slug: public-repository
 title: "Public repository for recruiters"
-status: READY_FOR_PHASE
+status: WALKTHROUGH
 risk: low
 branch: feature/public-repository-phase-1
 prd: docs/prd/public-repository.md

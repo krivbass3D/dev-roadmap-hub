@@ -1,0 +1,12 @@
+#!/bin/sh
+# До установки Laravel проверять нечего
+if [ ! -f composer.json ]; then
+    echo "Factory gates skipped: composer.json not found (Laravel is not installed yet)."
+    exit 0
+fi
+
+echo "Running Factory Pre-commit Gates..."
+docker compose exec -T app ./vendor/bin/pint --test || exit 1
+docker compose exec -T app ./vendor/bin/phpstan analyse --no-progress || exit 1
+docker compose exec -T app ./vendor/bin/pest --bail || exit 1
+echo "All Quality Gates Passed!"

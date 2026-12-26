@@ -1,24 +1,18 @@
-# Project: DevRoadmap Hub (AI Code Factory)
+# Project: DevRoadmap Hub (AI Code & Content Factory v2.0)
 
 ## 1. Tech Stack & Environment
-- **Environment:** WSL2 + Docker Compose. Все PHP/Artisan/Composer команды выполняются строго внутри контейнера через `docker compose exec -T app <command>`.
-- **Backend:** PHP 8.4 (`declare(strict_types=1)` обязателен в каждом файле), Laravel 12.
-- **Architecture:** Action-based (`app/Actions/<Domain>/<ActionName>.php`). Контроллеры тонкие, бизнес-логика в Eloquent-моделях запрещена.
+- **Environment:** Windows Desktop + WSL2 + Docker Compose (`COMPOSE_PROJECT_NAME=dev-roadmap-hub`). Все PHP/Artisan/Composer команды выполняются строго внутри контейнера: `docker compose exec -T app <command>`.
+- **Backend:** PHP 8.4 (`declare(strict_types=1)` обязателен), Laravel 12, Action-based архитектура (`app/Actions/<Domain>/<ActionName>.php`). Контроллеры тонкие, бизнес-логика в моделях запрещена.
 - **Frontend:** Inertia.js v2, React 19, TypeScript (Strict Mode, без `any`), Tailwind CSS v4.
 - **Database:** PostgreSQL 17 (`dev_roadmap` для dev, `dev_roadmap_test` для Pest).
 
-## 2. Source of Truth
-Перед началом любой работы сверяйся с:
-- `docs/01-PRD-PRODUCT-SPEC.md` (границы MVP и Out of Scope).
-- `docs/02-ARCHITECTURE-AND-DB.md` (схема БД).
-- `docs/adr/` (принятые архитектурные решения).
-- `docs/factory-state.md` (статус активной фичи; конвейер запускается через `/factory <идея|next|approve>`).
+## 2. Архитектура «Координатор + 1 фича = 1 тред»
+- **Главный чат (Координатор):** Только проектирование PRD и планов (`/factory plan`), создание задач на GitHub (`/factory approve`), генерация контента (`/generate-lesson`) и обновление дашборда (`/factory dashboard`). Код приложения здесь НЕ пишется.
+- **Отдельный тред (Исполнитель):** Работает строго над одной фичей по прикрепленному `docs/plans/<slug>.md` через `/factory run <slug>` и `/factory pr <slug>`.
 
-## 3. Строгий протокол взаимодействия (Human-in-the-Loop & Mentorship)
-1. **Остановки на согласование:** Никогда не переходи к написанию кода без явного подтверждения PRD и Плана фаз от пользователя.
-2. **TDD (Red-Green-Refactor):** Для каждой задачи из Issue сначала пиши падающий тест на Pest (`Red`), убедись, что он падает, затем пиши минимальный код (`Green`), затем рефакторинг (`Refactor`).
-3. **Обязательный Walkthrough перед PR:** Когда код написан, ревьюер `@code-reviewer` дал `APPROVED`, а тесты зеленые — **НЕ СОЗДАВАЙ PR СРАЗУ**. Сначала:
-   - Кратко и структурно объясни пользователю, какие файлы созданы/изменены и *почему* выбрана именно такая архитектура (с упором на компромиссы / trade-offs).
-   - Задай пользователю 1–2 проверочных вопроса по ключевым местам реализации, чтобы убедиться, что он полностью разобрался в коде и сможет защитить его на собеседовании.
-   - Спроси: *«Готовы ли мы создать Pull Request и обновить документацию?»* и жди явного ответа.
-4. **Экономия контекста (Claude Pro):** Напоминай пользователю делать `/clear` после закрытия каждого Milestone.
+## 3. Инженерная гигиена и тестирование
+- **Принцип минимализма (Karpathy / Ponytail):** Не создавай лишних абстракций там, где работают встроенные средства Laravel 12, PostgreSQL 17 или нативного HTML5/Tailwind.
+- **Проверка слепых зон (Grill-me):** На этапе `/factory plan` Координатор обязан выявить минимум 3 потенциальных edge cases до утверждения плана.
+- **Контрактное TDD (Anti-Self-Grading):** Тесты пишутся ДО кода строго по `docs/prd/<slug>.md`. Каждый Inertia-маршрут обязан иметь интеграционный тест `assertInertia()`, проверяющий компонент и структуру пропсов. Запрещены `TODO`, `->skip()` и пустые ассерты.
+- **UI-дисциплина:** Для React/Tailwind интерфейса используй чистый инженерный стиль без декоративных фиолетовых градиентов и вложенных рамок.
+- **Обязательный Walkthrough перед PR:** Всегда начинай разбор с блока **TL;DR (3 буллита)**, таблицы трассировки `PRD -> Pest-тест`, а затем задай 1–2 проверочных вопроса владельцу.

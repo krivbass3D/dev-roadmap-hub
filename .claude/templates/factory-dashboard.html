@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevRoadmap Hub — AI Code Factory Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #334155;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.45;
+      font-size: 13px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .header h1 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .metric-label { color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+    .metric-value { font-size: 16px; font-weight: 700; }
+    .progress-bar {
+      height: 5px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-fill { height: 100%; background: var(--green); transition: width 0.3s; }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 14px 0 8px;
+      font-weight: 600;
+    }
+
+    /* Quick Commands */
+    .commands {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .cmd-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .cmd-btn:hover { background: var(--surface-hover); border-color: var(--accent); }
+    .cmd-role {
+      font-family: sans-serif;
+      font-size: 9px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: rgba(168, 85, 247, 0.2);
+      color: #d8b4fe;
+    }
+    .cmd-role.thread { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+
+    /* Feature Pipeline Cards */
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .feature-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .feature-title { font-weight: 600; font-size: 14px; }
+    .status-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .status-READY_FOR_PHASE { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
+    .status-WALKTHROUGH { background: rgba(245, 158, 11, 0.2); color: var(--amber); }
+    .status-PLAN_DRAFT { background: rgba(168, 85, 247, 0.2); color: var(--purple); }
+    .status-COMPLETED { background: rgba(34, 197, 94, 0.2); color: var(--green); }
+
+    .phases {
+      display: flex;
+      gap: 4px;
+      margin: 8px 0;
+    }
+    .phase-step {
+      flex: 1;
+      padding: 4px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      text-align: center;
+      background: #0f172a;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .phase-step.done { border-color: var(--green); color: var(--green); }
+    .phase-step.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+    .next-action {
+      margin-top: 8px;
+      padding: 6px 10px;
+      background: rgba(15, 23, 42, 0.6);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 4px 4px 0;
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .copy-mini {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .copy-mini:hover { background: rgba(56, 189, 248, 0.1); }
+    .toast {
+      position: fixed;
+      bottom: 12px;
+      right: 12px;
+      background: var(--green);
+      color: #052e16;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>🏭 AI Code Factory <span class="badge">Claude Pro Mode</span></h1>
+    <span style="color: var(--muted); font-size: 11px;">1 Фича = 1 Тред</span>
+  </div>
+
+  <!-- Метрики проекта -->
+  <div class="grid-metrics">
+    <div class="metric-card">
+      <div class="metric-label">Бюджет MVP (20ч)</div>
+      <div class="metric-value">3.0 / 20 ч</div>
+      <div class="progress-bar"><div class="progress-fill" style="width: 15%;"></div></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Активные фичи</div>
+      <div class="metric-value">1 в работе</div>
+      <div style="color: var(--muted); font-size: 10px; margin-top: 4px;">Фаза 2 из 3</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">T-Shaped Уроки</div>
+      <div class="metric-value">0 / 5 MVP</div>
+      <div class="progress-bar"><div class="progress-fill" style="width: 0%;"></div></div>
+    </div>
+  </div>
+
+  <!-- Быстрые команды -->
+  <div class="section-title">Быстрые команды (Клик = Копировать)</div>
+  <div class="commands">
+    <button class="cmd-btn" onclick="copyCmd('/factory plan ')">
+      <span class="cmd-role">Координатор</span> /factory plan
+    </button>
+    <button class="cmd-btn" onclick="copyCmd('/factory dashboard')">
+      <span class="cmd-role">Координатор</span> /factory dashboard
+    </button>
+    <button class="cmd-btn" onclick="copyCmd('/generate-lesson vertical/01-foundation ')">
+      <span class="cmd-role">Координатор</span> /generate-lesson
+    </button>
+    <button class="cmd-btn" onclick="copyCmd('/factory run laravel-skeleton')">
+      <span class="cmd-role thread">Тред</span> /factory run
+    </button>
+    <button class="cmd-btn" onclick="copyCmd('/factory pr laravel-skeleton')">
+      <span class="cmd-role thread">Тред</span> /factory pr
+    </button>
+  </div>
+
+  <!-- Очередь фич -->
+  <div class="section-title">Конвейер фич (docs/plans/*.md)</div>
+
+  <div class="feature-card">
+    <div class="feature-top">
+      <span class="feature-title">1. laravel-skeleton (Базовый каркас)</span>
+      <span class="status-pill status-READY_FOR_PHASE">READY_FOR_PHASE</span>
+    </div>
+    <div style="color: var(--muted); font-size: 11px;">
+      Тред: <strong>Feature: laravel-skeleton (Phase 2)</strong> • Ветка: <code>feature/laravel-skeleton-phase-2</code>
+    </div>
+    <div class="phases">
+      <div class="phase-step done">Фаза 1: Backend & DB ✅</div>
+      <div class="phase-step active">Фаза 2: Inertia & React 👉</div>
+      <div class="phase-step">Фаза 3: Docker GCR</div>
+    </div>
+    <div class="next-action">
+      <span>👉 Откройте тред <b>Feature: laravel-skeleton</b> и запустите Фазу 2</span>
+      <button class="copy-mini" onclick="copyCmd('/factory run laravel-skeleton')">Копировать</button>
+    </div>
+  </div>
+
+  <div class="feature-card" style="opacity: 0.75;">
+    <div class="feature-top">
+      <span class="feature-title">2. content-sync (Парсер Markdown + Квизы)</span>
+      <span class="status-pill status-PLAN_DRAFT">BACKLOG</span>
+    </div>
+    <div style="color: var(--muted); font-size: 11px;">
+      Следующая фича после завершения каркаса (Этап 2 по ТЗ).
+    </div>
+    <div class="next-action">
+      <span>💡 Запустить проектирование в Главном чате</span>
+      <button class="copy-mini" onclick="copyCmd('/factory plan Парсер Markdown-уроков и команда content:sync')">Копировать</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Команда скопирована в буфер обмена!</div>
+
+  <script>
+    function copyCmd(text) {
+      navigator.clipboard.writeText(text);
+      const toast = document.getElementById('toast');
+      toast.textContent = 'Скопировано: ' + text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+  </script>
+</body>
+</html>

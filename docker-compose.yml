@@ -15,13 +15,15 @@ services:
             && apk del .build-deps
         COPY --from=composer:2.8 /usr/bin/composer /usr/local/bin/composer
         WORKDIR /var/www/html
-    # До установки Laravel контейнер просто ждёт команд через docker compose exec
-    command: sh -c "if [ -f artisan ]; then exec php artisan serve --host=0.0.0.0 --port=8000; else exec tail -f /dev/null; fi"
+    # On a fresh clone the container waits for "composer install", then starts the server
+    command: sh -c "until [ -f vendor/autoload.php ]; do sleep 1; done; exec php artisan serve --host=0.0.0.0 --port=8000"
     init: true
+    environment:
+      VITE_PORT: ${VITE_PORT:-5173}
     ports:
-      - "127.0.0.1:8000:8000"
-      # Vite dev server
-      - "127.0.0.1:5173:5173"
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+      # Vite dev server: the browser uses the same port as the container
+      - "127.0.0.1:${VITE_PORT:-5173}:${VITE_PORT:-5173}"
     volumes:
       - .:/var/www/html
     depends_on:
@@ -40,7 +42,7 @@ services:
       - source: create_test_db
         target: /docker-entrypoint-initdb.d/10-create-test-db.sql
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${FORWARD_DB_PORT:-5432}:5432"
     volumes:
       - pgsql-data:/var/lib/postgresql/data
     healthcheck:

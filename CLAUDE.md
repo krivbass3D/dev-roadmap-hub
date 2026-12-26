@@ -13,6 +13,7 @@
 ## 3. Инженерная гигиена и тестирование
 - **Git hooks:** Run `git config core.hooksPath .githooks` once per clone. The pre-commit hook runs Pint, PHPStan, `npm run typecheck` and Pest in the `app` container; never bypass it.
 - **Fresh clone:** Setup steps live in `README.md`. When you change the environment, update the README in the same PR.
+- **README screenshots:** When you change a page shown in the README, replace its images in `docs/images/` in the same PR.
 - **Принцип минимализма (Karpathy / Ponytail):** Не создавай лишних абстракций там, где работают встроенные средства Laravel 12, PostgreSQL 17 или нативного HTML5/Tailwind.
 - **Проверка слепых зон (Grill-me):** На этапе `/factory plan` Координатор обязан выявить минимум 3 потенциальных edge cases до утверждения плана.
 - **Контрактное TDD (Anti-Self-Grading):** Тесты пишутся ДО кода строго по `docs/prd/<slug>.md`. Каждый Inertia-маршрут обязан иметь интеграционный тест `assertInertia()`, проверяющий компонент и структуру пропсов. Запрещены `TODO`, `->skip()` и пустые ассерты.

@@ -8,11 +8,10 @@ const root = process.env.CLAUDE_PROJECT_DIR || input.cwd;
 
 if (!file?.endsWith('.php')) process.exit(0);
 
-const normalizedFile = file.replace(/\\/g, '/');
-const normalizedRoot = root.replace(/\\/g, '/');
-const relative = path.posix.relative(normalizedRoot, path.posix.resolve(normalizedRoot, normalizedFile));
+// Platform rules, not POSIX ones: on Windows the paths start with a drive letter
+const relative = path.relative(root, path.resolve(root, file)).replace(/\\/g, '/');
 
-if (relative.startsWith('..') || path.posix.isAbsolute(relative)) process.exit(0);
+if (relative.startsWith('..') || path.isAbsolute(relative)) process.exit(0);
 if (!existsSync(path.join(root, relative))) process.exit(0);
 if (!existsSync(path.join(root, 'vendor/bin/pint'))) process.exit(0);
 

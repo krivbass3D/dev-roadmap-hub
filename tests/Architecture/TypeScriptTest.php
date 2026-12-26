@@ -2,6 +2,17 @@
 
 declare(strict_types=1);
 
+/**
+ * Matches "any" only in a type position, so prose in comments and JSX text is allowed.
+ */
+function usesAnyType(string $source): bool
+{
+    $before = '(?:=>|[:<|&,=(?\[]|\b(?:as|extends|keyof|readonly|satisfies|is))';
+    $after = '(?=[ \t]*(?:[^\s\w]|extends\b|$))';
+
+    return preg_match("/{$before}\s*any\b{$after}/m", $source) === 1;
+}
+
 it('does not use the any type in TypeScript sources', function (): void {
     $files = new RegexIterator(
         new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__, 2).'/resources/js', FilesystemIterator::SKIP_DOTS)),
@@ -15,7 +26,7 @@ it('does not use the any type in TypeScript sources', function (): void {
     foreach ($files as $file) {
         $checked++;
 
-        if (preg_match('/(?:[:<|&,=(]|\bas|\bextends)\s*any\b/', (string) file_get_contents($file->getPathname())) === 1) {
+        if (usesAnyType((string) file_get_contents($file->getPathname()))) {
             $offenders[] = $file->getPathname();
         }
     }
@@ -23,3 +34,28 @@ it('does not use the any type in TypeScript sources', function (): void {
     expect($checked)->toBeGreaterThan(0)
         ->and($offenders)->toBe([]);
 });
+
+it('detects the any type', function (string $source): void {
+    expect(usesAnyType($source))->toBeTrue();
+})->with([
+    'let value: any;',
+    "let value: any\nlet other = 1;",
+    'function f(value: any): any {',
+    'type F = () => any;',
+    'type R = Record<string, any>;',
+    'type A = readonly any[];',
+    'type K = keyof any;',
+    'const v = x as any;',
+    'const v = x satisfies any;',
+    'const f = (x: unknown): x is any => true;',
+    'type C = T extends string ? any : never;',
+    "type T = [\n    any,\n];",
+]);
+
+it('allows the word any in prose and names', function (string $source): void {
+    expect(usesAnyType($source))->toBeFalse();
+})->with([
+    '// (any value is fine)',
+    '<p>Lessons, any time</p>',
+    'const company: anything = many;',
+]);

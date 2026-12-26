@@ -1,7 +1,7 @@
 ---
 slug: public-repository
 title: "Public repository for recruiters"
-status: WALKTHROUGH
+status: COMPLETED
 risk: low
 branch: feature/public-repository-phase-1
 prd: docs/prd/public-repository.md
@@ -15,7 +15,7 @@ total_phases: 1
 * **Date:** 2026-12-26
 * **PRD:** `docs/prd/public-repository.md`
 
-## Phase 1. README for recruiters and opening the repository
+## Phase 1. README for recruiters and opening the repository [COMPLETED ✅]
 **Branch:** `feature/public-repository-phase-1`
 **Result:** the repository is public, and its README shows the running application.
 

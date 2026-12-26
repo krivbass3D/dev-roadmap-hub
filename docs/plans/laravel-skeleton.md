@@ -1,7 +1,7 @@
 ---
 slug: laravel-skeleton
 title: "Базовый каркас Laravel 12 + Inertia React + PostgreSQL"
-status: READY_FOR_PHASE
+status: WALKTHROUGH
 risk: medium
 branch: feature/laravel-skeleton-phase-2
 prd: docs/prd/laravel-skeleton.md

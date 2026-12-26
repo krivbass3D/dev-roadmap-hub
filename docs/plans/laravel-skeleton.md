@@ -3,9 +3,9 @@ slug: laravel-skeleton
 title: "Базовый каркас Laravel 12 + Inertia React + PostgreSQL"
 status: READY_FOR_PHASE
 risk: medium
-branch: feature/laravel-skeleton-phase-2
+branch: feature/laravel-skeleton-phase-3
 prd: docs/prd/laravel-skeleton.md
-current_phase: 2
+current_phase: 3
 total_phases: 3
 ---
 
@@ -42,14 +42,14 @@ total_phases: 3
 
 **Готово, когда:** Pest, PHPStan и Pint проходят, `ArchTest.php` не ослаблен.
 
-## Фаза 2. Главная страница на React (Frontend)
+## Фаза 2. Главная страница на React (Frontend) [COMPLETED ✅]
 **Ветка:** `feature/laravel-skeleton-phase-2`
 **Результат:** гость видит в браузере название платформы и состояние БД.
 
 1. **[testing] Падающие тесты.** Файл компонента страницы существует, HTML подключает собранные ресурсы.
 2. **[frontend] Сборка.** Vite, React 19, TypeScript Strict Mode, Tailwind v4, команды `build` и `typecheck`. Проверить версию Node в контейнере, при необходимости обновить образ.
 3. **[frontend] Точка входа Inertia и типы.** Строгие типы данных страницы, запрет `any`.
-4. **[frontend] Главная страница.** Русский интерфейс, оба состояния БД, вид на мобильном и десктопе.
+4. **[frontend] Главная страница.** Английский интерфейс, оба состояния БД, вид на мобильном и десктопе.
 5. **[frontend] Режим разработки.** Порт Vite в `docker-compose.yml`, обновление страницы при правках через Docker в Windows.
 
 **Готово, когда:** проверка типов и production-сборка проходят, страница проверена в браузере в обоих состояниях БД.

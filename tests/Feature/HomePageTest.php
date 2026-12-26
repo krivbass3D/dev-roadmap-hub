@@ -8,13 +8,18 @@ use Illuminate\Support\Facades\Exceptions;
 use Inertia\Testing\AssertableInertia;
 
 use function Pest\Laravel\get;
+use function Pest\Laravel\withoutVite;
+
+// Page data does not depend on a frontend build; the assets have their own test.
+beforeEach(function (): void {
+    withoutVite();
+});
 
 it('opens for a guest and reports that the database is available', function (): void {
     get('/')
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
-            // Компонент React появится в фазе 2.
-            ->component('Home', shouldExist: false)
+            ->component('Home')
             ->where('databaseAvailable', true));
 });
 
@@ -26,7 +31,7 @@ it('stays open and hides technical details when the database is down', function 
     get('/')
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('Home', shouldExist: false)
+            ->component('Home')
             ->where('databaseAvailable', false))
         ->assertDontSee('SQLSTATE')
         ->assertDontSee('Connection refused');
